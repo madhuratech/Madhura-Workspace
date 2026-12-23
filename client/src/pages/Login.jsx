@@ -1,9 +1,12 @@
 import React, { useState, useContext } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import axios from 'axios';
-import { Eye, EyeOff, KeyRound, CheckCircle2, AlertCircle, X, Loader2, Clock } from 'lucide-react';
+import { Eye, EyeOff, KeyRound, CheckCircle2, AlertCircle, X, Loader2, Clock, Snowflake, Sparkles, Sun, Moon } from 'lucide-react';
 import { AuthContext } from '../context/AuthContext';
 import { ToastContext } from '../context/ToastContext';
+import { ThemeContext } from '../context/ThemeContext';
+import SnowfallCanvas from '../components/winter/SnowfallCanvas';
+import SnowCap from '../components/winter/SnowCap';
 
 const Login = () => {
   const [email, setEmail] = useState('');
@@ -29,7 +32,13 @@ const Login = () => {
 
   const { login } = useContext(AuthContext);
   const { showToast } = useContext(ToastContext);
+  const { theme, toggleTheme, winterMode, isWinterSeason, toggleWinterMode } = useContext(ThemeContext);
   const navigate = useNavigate();
+
+  const isNewYearWindow = (() => {
+    const now = new Date();
+    return now.getMonth() === 0 && now.getDate() <= 15;
+  })();
 
   const handleSubmit = async (e) => {
     e.preventDefault();
@@ -76,10 +85,56 @@ const Login = () => {
   };
 
   return (
-    <div className="min-h-screen flex font-sans bg-bg-primary">
+    <div className="min-h-screen flex font-sans bg-bg-primary relative overflow-hidden">
+      {/* Winter Snowfall Overlay */}
+      <SnowfallCanvas
+        enabled={winterMode}
+        density="normal"
+        className="fixed inset-0 pointer-events-none z-20"
+      />
+
+      {/* Top-right Winter & Theme Toggles */}
+      <div className="fixed top-4 right-4 sm:top-5 sm:right-5 z-30 flex items-center gap-2">
+        {isWinterSeason && (
+          <button
+            type="button"
+            onClick={toggleWinterMode}
+            title={winterMode ? 'Disable Winter Theme' : 'Enable Winter Theme'}
+            className={`p-2 rounded-full border backdrop-blur-md transition-all cursor-pointer ${
+              winterMode
+                ? 'bg-sky-500/15 border-sky-400/40 text-sky-600 dark:text-sky-300 shadow-[0_0_12px_rgba(56,189,248,0.25)]'
+                : 'bg-bg-secondary/80 border-border text-text-secondary hover:text-text-primary'
+            }`}
+          >
+            <Snowflake size={17} />
+          </button>
+        )}
+        <button
+          type="button"
+          onClick={toggleTheme}
+          title={theme === 'dark' ? 'Switch to Light Mode' : 'Switch to Dark Mode'}
+          className="p-2 rounded-full border border-border bg-bg-secondary/80 backdrop-blur-md text-text-secondary hover:text-text-primary transition-all cursor-pointer"
+        >
+          {theme === 'dark' ? <Sun size={17} /> : <Moon size={17} />}
+        </button>
+      </div>
+
       {/* Left side - Branding (Hidden on mobile) */}
-      <div className="hidden lg:flex flex-col justify-center items-center w-1/2 bg-bg-secondary border-r border-border p-12">
-        <div className="max-w-md">
+      <div className={`hidden lg:flex flex-col justify-center items-center w-1/2 border-r border-border p-12 relative overflow-hidden ${
+        winterMode
+          ? 'bg-gradient-to-br from-[#dceafa] via-[#e8f2fc] to-[#f2f7fe] dark:from-[#0f172a] dark:via-[#111c33] dark:to-[#0a0f1d]'
+          : 'bg-bg-secondary'
+      }`}>
+        {winterMode && (
+          <div
+            className="pointer-events-none absolute inset-0 opacity-80 dark:opacity-55"
+            style={{
+              background:
+                'radial-gradient(circle at 22% 20%, rgba(125,211,252,0.22), transparent 48%), radial-gradient(circle at 80% 82%, rgba(255,202,34,0.12), transparent 48%)',
+            }}
+          />
+        )}
+        <div className="max-w-md relative z-10">
           <div className="flex items-center mb-6">
             <img src="/logo-round.svg" alt="Madhura Logo" className="w-16 h-16 mr-4 shadow-[0_0_15px_rgba(255,202,34,0.3)] rounded-full" />
             <h1 className="text-5xl font-extrabold tracking-tight">
@@ -92,17 +147,30 @@ const Login = () => {
         </div>
       </div>
 
-      {/* Right side - Form */}
-      <div className="w-full lg:w-1/2 flex items-center justify-center p-8 lg:p-12">
-        <div className="w-full max-w-sm">
-          <div className="mb-10 lg:hidden flex items-center">
+      {/* Right side - Form (Clean, open layout without card container) */}
+      <div className={`w-full lg:w-1/2 flex items-center justify-center px-5 pt-16 pb-14 sm:p-8 lg:p-12 relative z-10 ${
+        winterMode
+          ? 'bg-gradient-to-b from-[#e8f1fb] via-[#eef5fc] to-[#f4f8fd] dark:bg-none'
+          : ''
+      }`}>
+        <div className="w-full max-w-sm relative">
+          <div className="mb-8 lg:hidden flex items-center">
             <img src="/logo-round.svg" alt="Madhura Logo" className="w-10 h-10 mr-3 shadow-[0_0_10px_rgba(255,202,34,0.3)] rounded-full" />
-            <h1 className="text-3xl font-extrabold tracking-tight">
+            <h1 className="text-2xl sm:text-3xl font-extrabold tracking-tight">
               <span className="text-[#1b2b4c] text-[color:var(--text-primary)]">Madhura</span><span className="text-[#ffca22]">WS</span>
             </h1>
           </div>
 
-          <h2 className="text-3xl font-bold text-text-primary tracking-tight mb-2">Welcome back</h2>
+          <h2 className="text-2xl sm:text-3xl font-bold text-text-primary tracking-tight mb-2 flex items-center gap-2">
+            {winterMode ? (
+              <>
+                <Snowflake size={22} className="text-sky-500 dark:text-sky-300 shrink-0" />
+                <span>{isNewYearWindow ? 'Happy New Year' : 'Happy holidays'}</span>
+              </>
+            ) : (
+              'Welcome back'
+            )}
+          </h2>
           <p className="text-text-secondary mb-8">Please enter your details to sign in.</p>
 
           {sessionExpiredNotice && (
@@ -134,7 +202,7 @@ const Login = () => {
                 type="email" 
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
-                className="w-full bg-transparent border border-border rounded-lg px-4 py-3 text-text-primary placeholder-text-secondary focus:outline-none focus:border-accent-blue transition-colors"
+                className="w-full bg-white/75 dark:bg-transparent border border-border rounded-lg px-4 py-3 text-text-primary placeholder-text-secondary focus:outline-none focus:border-accent-blue transition-colors"
                 placeholder="Enter your email"
                 required
               />
@@ -155,7 +223,7 @@ const Login = () => {
                   type={showPassword ? "text" : "password"} 
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
-                  className="w-full bg-transparent border border-border rounded-lg px-4 py-3 pr-10 text-text-primary placeholder-text-secondary focus:outline-none focus:border-accent-blue transition-colors"
+                  className="w-full bg-white/75 dark:bg-transparent border border-border rounded-lg px-4 py-3 pr-10 text-text-primary placeholder-text-secondary focus:outline-none focus:border-accent-blue transition-colors"
                   placeholder="••••••••"
                   required
                 />
@@ -168,12 +236,20 @@ const Login = () => {
                 </button>
               </div>
             </div>
-            <button 
-              type="submit" 
-              className="w-full bg-[#1b2b4c] text-white hover:bg-[#ffca22] hover:text-[#1b2b4c] hover:shadow-lg hover:-translate-y-0.5 font-bold py-3 px-4 rounded-lg transition-all duration-300 mt-2 cursor-pointer"
-            >
-              Sign In
-            </button>
+            <div className={`relative ${winterMode ? 'mt-5' : 'mt-2'}`}>
+              {winterMode && (
+                <SnowCap
+                  variant="wide"
+                  className="absolute bottom-full -mb-[3px] left-1 right-1 h-5 z-10"
+                />
+              )}
+              <button 
+                type="submit" 
+                className="w-full bg-[#1b2b4c] text-white hover:bg-[#ffca22] hover:text-[#1b2b4c] hover:shadow-lg hover:-translate-y-0.5 font-bold py-3 px-4 rounded-lg transition-all duration-300 cursor-pointer"
+              >
+                Sign In
+              </button>
+            </div>
           </form>
 
           <div className="mt-8 pt-6 border-t border-border/40 text-center">
@@ -187,6 +263,35 @@ const Login = () => {
           </div>
         </div>
       </div>
+
+      {/* Creative Winter Landscape: Snow hills & minimalist pine silhouettes */}
+      {winterMode && (
+        <div className="pointer-events-none fixed bottom-0 left-0 right-0 z-10 overflow-hidden leading-none" aria-hidden="true">
+          <svg
+            viewBox="0 0 1440 110"
+            preserveAspectRatio="none"
+            className="w-full h-12 sm:h-20 block"
+          >
+            {/* Minimalist winter pines on left & right */}
+            <g className="fill-sky-900/15 dark:fill-sky-200/10">
+              <polygon points="75,92 92,42 109,92" />
+              <polygon points="102,94 116,54 130,94" />
+              <polygon points="1310,92 1326,46 1342,92" />
+              <polygon points="1338,94 1356,38 1374,94" />
+            </g>
+            {/* Back snow hill */}
+            <path
+              d="M0,74 C240,36 480,92 760,62 C1020,34 1240,84 1440,52 L1440,110 L0,110 Z"
+              className="fill-sky-200/55 dark:fill-white/[0.05]"
+            />
+            {/* Front crisp snow drift */}
+            <path
+              d="M0,86 C300,58 580,98 920,74 C1160,56 1320,84 1440,70 L1440,110 L0,110 Z"
+              className="fill-white/90 dark:fill-white/[0.09]"
+            />
+          </svg>
+        </div>
+      )}
 
       {/* ── FORGOT PASSWORD MODAL ── */}
       {showForgotModal && (

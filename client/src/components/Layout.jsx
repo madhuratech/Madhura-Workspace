@@ -3,7 +3,7 @@ import axios from 'axios';
 import { Outlet, Link, useNavigate, useLocation } from 'react-router-dom';
 import { AuthContext } from '../context/AuthContext';
 import { ThemeContext } from '../context/ThemeContext';
-import { LayoutDashboard, FolderKanban, LogOut, Settings, Users, CalendarDays, FileText, Search, Bell, Mail, Sun, Moon, BarChart3, Clock, CheckSquare, Circle, MessageSquare, Menu, X, Activity, Ticket, Megaphone, StickyNote, ChevronRight, Check, ExternalLink, UserCircle2, HelpCircle } from 'lucide-react';
+import { LayoutDashboard, FolderKanban, LogOut, Settings, Users, CalendarDays, FileText, Search, Bell, Mail, Sun, Moon, Snowflake, BarChart3, Clock, CheckSquare, Circle, MessageSquare, Menu, X, Activity, Ticket, Megaphone, StickyNote, ChevronRight, Check, ExternalLink, UserCircle2, HelpCircle } from 'lucide-react';
 import GlobalQuickNotes from './GlobalQuickNotes';
 import Avatar from './Avatar';
 import NotificationCenter from './notifications/NotificationCenter';
@@ -13,7 +13,7 @@ import LogoIntro from './LogoIntro';
 
 const Layout = () => {
   const { user, logout, socket, updateUserStatus } = useContext(AuthContext);
-  const { theme, toggleTheme } = useContext(ThemeContext);
+  const { theme, toggleTheme, winterMode, isWinterSeason, toggleWinterMode } = useContext(ThemeContext);
   const navigate = useNavigate();
   const location = useLocation();
   const [showNotifications, setShowNotifications] = useState(false);
@@ -206,7 +206,7 @@ const Layout = () => {
   ].filter(item => !(item.hideFor && item.hideFor.includes(user?.role)));
 
   return (
-    <div className="flex flex-col h-[100dvh] bg-bg-primary overflow-hidden font-sans text-text-primary transition-colors duration-300">
+    <div className="flex flex-col h-[100dvh] bg-bg-primary overflow-hidden font-sans text-text-primary transition-colors duration-300 relative">
       
       {/* Render the Framer Motion notification toasts globally */}
       <NotificationToast />
@@ -336,6 +336,19 @@ const Layout = () => {
           >
             <StickyNote size={18} />
           </button>
+          {isWinterSeason && (
+            <button
+              onClick={toggleWinterMode}
+              className={`p-1.5 rounded-full transition-colors cursor-pointer ${
+                winterMode
+                  ? 'bg-sky-400/20 text-sky-300 hover:bg-sky-400/30 shadow-[0_0_10px_rgba(56,189,248,0.25)]'
+                  : 'hover:bg-white/10 text-white/80 hover:text-white'
+              }`}
+              title={winterMode ? 'Disable Winter Snow' : 'Enable Winter Snow'}
+            >
+              <Snowflake size={18} />
+            </button>
+          )}
           <button onClick={toggleTheme} className="p-1.5 hover:bg-white/10 rounded-full transition-colors text-white/80 hover:text-white cursor-pointer" title="Toggle Theme">
             {theme === 'dark' ? <Sun size={18} /> : <Moon size={18} />}
           </button>

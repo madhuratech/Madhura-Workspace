@@ -51,6 +51,11 @@
     --text-sidebar: #cbd5e1;
     --border-color: rgba(51, 65, 85, 0.4);
   }
+
+  .winter-theme:not(.dark) {
+    --bg-primary: #e8f1fb;
+    --border-color: #d0e1f5;
+  }
 }
 
 html {

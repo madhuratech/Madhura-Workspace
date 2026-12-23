@@ -1,9 +1,18 @@
-import React, { useEffect, useRef, useState } from 'react';
+import React, { useEffect, useRef, useState, useContext } from 'react';
+import { Snowflake } from 'lucide-react';
+import { ThemeContext } from '../context/ThemeContext';
+import SnowfallCanvas from './winter/SnowfallCanvas';
 
 const LogoIntro = ({ onClose, autoDismissAfter = 5000 }) => {
   const [fadeState, setFadeState] = useState('in'); // 'in' | 'visible' | 'out'
   const logoRef = useRef(null);
   const containerRef = useRef(null);
+  const { winterMode } = useContext(ThemeContext) || { winterMode: true };
+
+  const isNewYearWindow = (() => {
+    const now = new Date();
+    return now.getMonth() === 0 && now.getDate() <= 15;
+  })();
 
   useEffect(() => {
     // Fade in quickly
@@ -54,7 +63,9 @@ const LogoIntro = ({ onClose, autoDismissAfter = 5000 }) => {
         fadeState === 'out' ? 'opacity-0 pointer-events-none' : 'opacity-100 pointer-events-auto'
       }`}
       style={{
-        background: 'radial-gradient(ellipse at 50% 42%, var(--intro-bg1, #ffffff), var(--intro-bg2, #e9edf6))',
+        background: winterMode
+          ? 'radial-gradient(ellipse at 50% 38%, var(--intro-winter-bg1, var(--intro-bg1, #ffffff)), var(--intro-winter-bg2, var(--intro-bg2, #e9edf6)))'
+          : 'radial-gradient(ellipse at 50% 42%, var(--intro-bg1, #ffffff), var(--intro-bg2, #e9edf6))',
         fontFamily: "'Quicksand', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif"
       }}
     >
@@ -63,6 +74,8 @@ const LogoIntro = ({ onClose, autoDismissAfter = 5000 }) => {
         :root {
           --intro-bg1: #ffffff;
           --intro-bg2: #e9edf6;
+          --intro-winter-bg1: #f5f9ff;
+          --intro-winter-bg2: #dbe8f8;
           --intro-navy: #212d52;
           --intro-gold: #ffc61c;
           --intro-tag: #5b6075;
@@ -71,6 +84,8 @@ const LogoIntro = ({ onClose, autoDismissAfter = 5000 }) => {
         .dark {
           --intro-bg1: #171f3b;
           --intro-bg2: #080b16;
+          --intro-winter-bg1: #131d36;
+          --intro-winter-bg2: #070b14;
           --intro-navy: #f2f5ff;
           --intro-tag: #a9b0cc;
           --intro-sh: rgba(0,0,0,0.55);
@@ -79,6 +94,8 @@ const LogoIntro = ({ onClose, autoDismissAfter = 5000 }) => {
           :root:not(.light) {
             --intro-bg1: #171f3b;
             --intro-bg2: #080b16;
+            --intro-winter-bg1: #131d36;
+            --intro-winter-bg2: #070b14;
             --intro-navy: #f2f5ff;
             --intro-tag: #a9b0cc;
             --intro-sh: rgba(0,0,0,0.55);
@@ -262,7 +279,29 @@ const LogoIntro = ({ onClose, autoDismissAfter = 5000 }) => {
             animation-delay: 0s !important;
           }
         }
+
+        .intro-holiday-pill {
+          opacity: 0;
+          animation: introTag 1.1s ease-out 3.85s forwards;
+        }
       `}</style>
+
+      {winterMode && (
+        <>
+          <SnowfallCanvas
+            enabled={true}
+            density="festive"
+            className="absolute inset-0 pointer-events-none z-0"
+          />
+          <div
+            className="pointer-events-none absolute -top-24 left-1/2 -translate-x-1/2 w-[540px] h-[260px] rounded-full blur-3xl opacity-45 dark:opacity-30"
+            style={{
+              background:
+                'radial-gradient(circle, rgba(147,197,253,0.45) 0%, rgba(255,202,34,0.18) 55%, transparent 75%)',
+            }}
+          />
+        </>
+      )}
 
       {/* 3D Stage */}
       <div className="intro-stage">
@@ -359,6 +398,17 @@ const LogoIntro = ({ onClose, autoDismissAfter = 5000 }) => {
           <div className="intro-tag">Technologies Pvt. Ltd.</div>
         </div>
       </div>
+
+      {winterMode && (
+        <div className="intro-holiday-pill relative z-10 mt-8 sm:mt-10 mx-4 max-w-[90vw] flex items-center justify-center gap-2 px-3.5 sm:px-4 py-1.5 rounded-full border border-sky-300/40 dark:border-sky-400/20 bg-white/70 dark:bg-white/5 backdrop-blur-md shadow-sm">
+          <Snowflake size={13} className="text-sky-500 dark:text-sky-300 shrink-0 animate-spin" style={{ animationDuration: '9s' }} />
+          <span className="text-[11px] sm:text-xs font-semibold tracking-wide text-slate-700 dark:text-slate-200 truncate">
+            {isNewYearWindow
+              ? "Happy New Year • Season's Greetings"
+              : 'Happy Holidays • Warm New Year Wishes'}
+          </span>
+        </div>
+      )}
     </div>
   );
 };

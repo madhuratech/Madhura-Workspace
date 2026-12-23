@@ -2,13 +2,21 @@ import React, { useEffect, useState, useContext } from 'react';
 import axios from 'axios';
 import { AuthContext } from '../context/AuthContext';
 import { ToastContext } from '../context/ToastContext';
+import { ThemeContext } from '../context/ThemeContext';
 import { Link } from 'react-router-dom';
-import { CalendarDays, Activity, Clock, CheckSquare, ChevronRight, Plus, Users, TrendingUp, Sparkles, LayoutDashboard, ChevronDown, Trash2, X } from 'lucide-react';
+import { CalendarDays, Activity, Clock, CheckSquare, ChevronRight, Plus, Users, TrendingUp, Sparkles, Snowflake, LayoutDashboard, ChevronDown, Trash2, X } from 'lucide-react';
 import Avatar from '../components/Avatar';
+import SnowCap from '../components/winter/SnowCap';
 
 const Dashboard = () => {
   const { user } = useContext(AuthContext);
   const { showToast } = useContext(ToastContext);
+  const { winterMode } = useContext(ThemeContext) || { winterMode: false };
+
+  const isNewYearWindow = (() => {
+    const now = new Date();
+    return now.getMonth() === 0 && now.getDate() <= 15;
+  })();
   const [workspace, setWorkspace] = useState(() => {
     try {
       const cached = localStorage.getItem('active_workspace');
@@ -326,17 +334,25 @@ const Dashboard = () => {
       {/* Decorative background blur */}
       <div className="fixed top-0 left-0 w-full h-64 bg-gradient-to-b from-accent-blue/5 to-transparent pointer-events-none -z-10"></div>
       
-      <div className="max-w-[1400px] mx-auto px-6 py-8">
+      <div className="max-w-[1400px] mx-auto px-4 sm:px-6 py-6 sm:py-8">
 
         {/* ── HEADER ── */}
-        <div className="flex flex-col md:flex-row items-start md:items-center justify-between mb-8 gap-4">
+        <div className="flex flex-col md:flex-row items-start md:items-center justify-between mb-6 sm:mb-8 gap-4">
           <div className="animate-in fade-in slide-in-from-left-4 duration-500">
-            <p className="text-xs font-bold text-accent-blue uppercase tracking-[0.2em] mb-1.5 flex items-center gap-1.5">
-              <Sparkles size={12} />
-              {new Date().toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric' })}
+            <p className="text-[11px] sm:text-xs font-bold text-accent-blue uppercase tracking-[0.16em] sm:tracking-[0.2em] mb-1.5 flex flex-wrap items-center gap-1.5">
+              {winterMode ? <Snowflake size={12} className="text-sky-500 dark:text-sky-300 shrink-0" /> : <Sparkles size={12} className="shrink-0" />}
+              <span>{new Date().toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric' })}</span>
+              {winterMode && (
+                <span className="text-sky-600 dark:text-sky-300 font-semibold normal-case tracking-normal">
+                  &bull; {isNewYearWindow ? 'Happy New Year' : 'Winter & Holiday Edition'}
+                </span>
+              )}
             </p>
-            <h1 className="text-4xl font-black text-text-primary tracking-tight font-outfit drop-shadow-sm">
-              {getGreeting()}, <span className="text-transparent bg-clip-text bg-gradient-to-r from-accent-blue to-accent-indigo dark:from-blue-400 dark:to-purple-500">{user?.name ? user.name.split(' ')[0] : 'User'}</span>.
+            <h1 className="text-2xl sm:text-4xl font-black text-text-primary tracking-tight font-outfit drop-shadow-sm">
+              {winterMode
+                ? (isNewYearWindow ? 'Happy New Year' : 'Happy holidays')
+                : getGreeting()},{' '}
+              <span className="text-transparent bg-clip-text bg-gradient-to-r from-accent-blue to-accent-indigo dark:from-blue-400 dark:to-purple-500">{user?.name ? user.name.split(' ')[0] : 'User'}</span>.
             </h1>
           </div>
 
@@ -397,17 +413,23 @@ const Dashboard = () => {
         </div>
 
         {/* ── STAT CARDS ── */}
-        <div className="grid grid-cols-2 md:grid-cols-4 gap-4 mb-8">
+        <div className={`grid grid-cols-2 md:grid-cols-4 gap-x-3 gap-y-6 sm:gap-4 mb-8 ${winterMode ? 'pt-3 sm:pt-4' : ''}`}>
           {statCards.map((s, i) => (
             <Link key={i} to={s.link} 
-              className={`group flex items-center gap-4 p-5 rounded-3xl bg-bg-secondary border border-border/60 hover:border-accent-blue/30 shadow-soft hover:shadow-hover hover:-translate-y-1 transition-all duration-300 animate-in fade-in slide-in-from-bottom-4`}
+              className={`relative group flex items-center gap-3 sm:gap-4 p-3.5 sm:p-5 rounded-2xl sm:rounded-3xl bg-bg-secondary border ${winterMode ? 'border-sky-300/30 dark:border-sky-400/15' : 'border-border/60'} hover:border-accent-blue/30 shadow-soft hover:shadow-hover hover:-translate-y-1 transition-all duration-300 animate-in fade-in slide-in-from-bottom-4`}
               style={{ animationDelay: `${i * 100}ms`, animationFillMode: 'both' }}>
-              <div className={`w-14 h-14 rounded-2xl bg-gradient-to-br ${s.gradient} flex items-center justify-center shrink-0 ${s.iconColor} group-hover:scale-110 transition-transform duration-300 shadow-inner border ${s.border}`}>
+              {winterMode && (
+                <SnowCap
+                  variant="compact"
+                  className="absolute bottom-full -mb-[3px] left-2 right-2 h-4 sm:h-5 z-10"
+                />
+              )}
+              <div className={`w-11 h-11 sm:w-14 sm:h-14 rounded-xl sm:rounded-2xl bg-gradient-to-br ${s.gradient} flex items-center justify-center shrink-0 ${s.iconColor} group-hover:scale-110 transition-transform duration-300 shadow-inner border ${s.border}`}>
                 {s.icon}
               </div>
-              <div>
-                <p className="text-3xl font-black text-text-primary leading-none font-outfit mb-1">{s.value}</p>
-                <p className="text-xs font-semibold text-text-secondary leading-tight">{s.label}</p>
+              <div className="min-w-0">
+                <p className="text-2xl sm:text-3xl font-black text-text-primary leading-none font-outfit mb-1">{s.value}</p>
+                <p className="text-[11px] sm:text-xs font-semibold text-text-secondary leading-tight truncate">{s.label}</p>
               </div>
             </Link>
           ))}
