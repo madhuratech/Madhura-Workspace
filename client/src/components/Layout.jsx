@@ -212,13 +212,13 @@ const Layout = () => {
       <NotificationToast />
 
       {/* Global Top Bar */}
-      <header className="h-14 bg-bg-sidebar border-b border-border flex items-center justify-between px-4 z-40 shrink-0 text-white shadow-md relative">
+      <header className="h-14 bg-bg-sidebar border-b border-border flex items-center justify-between px-2.5 sm:px-4 z-40 shrink-0 text-white shadow-md relative">
         {/* Mobile Hamburger */}
         <button 
-          className="md:hidden mr-3 p-1 rounded-md hover:bg-white/10 transition-colors"
+          className="md:hidden mr-1.5 sm:mr-3 p-1 rounded-md hover:bg-white/10 transition-colors shrink-0"
           onClick={() => setIsMobileMenuOpen(true)}
         >
-          <Menu size={22} />
+          <Menu size={20} className="sm:w-[22px] sm:h-[22px]" />
         </button>
 
         {/* Logo area */}
@@ -226,9 +226,9 @@ const Layout = () => {
           <Link 
             to="/" 
             title="Madhura Workspace"
-            className="bg-white rounded-xl flex items-center justify-center px-2.5 py-1 w-fit shadow-sm hover:shadow-md hover:scale-105 active:scale-95 transition-all"
+            className="bg-white rounded-lg sm:rounded-xl flex items-center justify-center px-2 sm:px-2.5 py-0.5 sm:py-1 w-fit shadow-sm hover:shadow-md hover:scale-105 active:scale-95 transition-all"
           >
-            <img src="/Madhura-logo.webp" alt="Madhura Logo" className="h-9 w-auto object-contain" />
+            <img src="/Madhura-logo.webp" alt="Madhura Logo" className="h-7 sm:h-9 w-auto object-contain" />
           </Link>
         </div>
 
@@ -321,10 +321,10 @@ const Layout = () => {
         </div>
 
         {/* Profile & Notifications */}
-        <div className="flex items-center space-x-3 ml-auto">
+        <div className="flex items-center gap-0.5 sm:gap-2.5 ml-auto shrink-0">
           <button 
             onClick={() => setShowHelpGuide(true)}
-            className="p-1.5 hover:bg-white/10 rounded-full transition-colors text-white/80 hover:text-white cursor-pointer"
+            className="hidden sm:inline-flex p-1.5 hover:bg-white/10 rounded-full transition-colors text-white/80 hover:text-white cursor-pointer"
             title="Knowledge Transfer (KT) & Workflow Guide"
           >
             <HelpCircle size={18} />
@@ -334,7 +334,7 @@ const Layout = () => {
             className="p-1.5 hover:bg-white/10 rounded-full transition-colors text-white/80 hover:text-white cursor-pointer"
             title="Quick Notes Scratchpad"
           >
-            <StickyNote size={18} />
+            <StickyNote size={17} className="sm:w-[18px] sm:h-[18px]" />
           </button>
           {isWinterSeason && (
             <button
@@ -346,20 +346,20 @@ const Layout = () => {
               }`}
               title={winterMode ? 'Disable Winter Snow' : 'Enable Winter Snow'}
             >
-              <Snowflake size={18} />
+              <Snowflake size={17} className="sm:w-[18px] sm:h-[18px]" />
             </button>
           )}
           <button onClick={toggleTheme} className="p-1.5 hover:bg-white/10 rounded-full transition-colors text-white/80 hover:text-white cursor-pointer" title="Toggle Theme">
-            {theme === 'dark' ? <Sun size={18} /> : <Moon size={18} />}
+            {theme === 'dark' ? <Sun size={17} className="sm:w-[18px] sm:h-[18px]" /> : <Moon size={17} className="sm:w-[18px] sm:h-[18px]" />}
           </button>
           
           <NotificationCenter />
 
-          <div className="relative" ref={profileRef}>
+          <div className="relative shrink-0" ref={profileRef}>
             {/* Avatar trigger button */}
             <button
               id="profile-menu-trigger"
-              className="relative flex items-center justify-center focus:outline-none ml-2"
+              className="relative flex items-center justify-center focus:outline-none ml-1 sm:ml-2"
               onClick={(e) => {
                 e.preventDefault();
                 setShowProfileMenu(!showProfileMenu);
