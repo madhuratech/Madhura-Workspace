@@ -8,16 +8,30 @@ export const WINTER_EXPIRY_DATE = new Date(2027, 0, 2, 0, 0, 0);
 export const isWinterSeasonActive = () => Date.now() < WINTER_EXPIRY_DATE.getTime();
 
 export const ThemeProvider = ({ children }) => {
-  // Check local storage or system preference on load
+  const [isWinterSeason, setIsWinterSeason] = useState(() => isWinterSeasonActive());
+
+  // During Winter Edition (before Jan 2, 2027), start in dark mode by default;
+  // after Jan 2, 2027, revert back to the original light mode default.
   const [theme, setTheme] = useState(() => {
-    const savedTheme = localStorage.getItem('theme');
-    if (savedTheme) {
-      return savedTheme;
+    const winterActive = isWinterSeasonActive();
+    if (winterActive) {
+      if (!localStorage.getItem('winter_default_theme_applied')) {
+        localStorage.setItem('winter_default_theme_applied', '1');
+        return 'dark';
+      }
+      return localStorage.getItem('theme') || 'dark';
     }
-    return 'light';
+
+    // After Jan 2, 2027: if winter default was applied and not yet reverted, restore light
+    if (localStorage.getItem('winter_default_theme_applied') && !localStorage.getItem('winter_reverted_to_light')) {
+      localStorage.setItem('winter_reverted_to_light', '1');
+      localStorage.removeItem('winter_default_theme_applied');
+      return 'light';
+    }
+
+    return localStorage.getItem('theme') || 'light';
   });
 
-  const [isWinterSeason, setIsWinterSeason] = useState(() => isWinterSeasonActive());
   const [winterPref, setWinterPref] = useState(() => {
     const saved = localStorage.getItem('winterMode');
     return saved === null ? true : saved === 'true';
@@ -34,7 +48,14 @@ export const ThemeProvider = ({ children }) => {
     }
     // Schedule automatic revert if app stays open across Jan 2, 2027 (cap at ~24 days for setTimeout)
     if (msUntilExpiry <= 2147483647) {
-      const timer = setTimeout(() => setIsWinterSeason(false), msUntilExpiry);
+      const timer = setTimeout(() => {
+        setIsWinterSeason(false);
+        if (localStorage.getItem('winter_default_theme_applied') && !localStorage.getItem('winter_reverted_to_light')) {
+          localStorage.setItem('winter_reverted_to_light', '1');
+          localStorage.removeItem('winter_default_theme_applied');
+          setTheme('light');
+        }
+      }, msUntilExpiry);
       return () => clearTimeout(timer);
     }
   }, [isWinterSeason]);
